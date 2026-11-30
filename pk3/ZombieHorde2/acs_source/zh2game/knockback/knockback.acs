@@ -14,8 +14,9 @@ strict namespace Knockback
 
         bool knockbackEnabled = CVar::GetSvUseCustomKnockbackFeature();
         bool slowdownEnabled = CVar::GetSvUseSlowdownFeature();
+        bool slowedEnabled = CVar::GetSvUseSlowedFeature();
 
-        if (!knockbackEnabled && !slowdownEnabled)
+        if (!knockbackEnabled && !slowdownEnabled && !slowedEnabled)
             return;
 
         // Only handle weapon hits from a human.
@@ -52,7 +53,7 @@ strict namespace Knockback
         }
 
         int slowedTics = Item::GetItemSlowedTics(index);
-        if (slowedTics > 0)
+        if (slowedEnabled && slowedTics > 0)
             ApplySlowed(targetId, slowedTics);
 
         fixed dirX = GetActorX(targetTid) - GetActorX(sourceTid);
