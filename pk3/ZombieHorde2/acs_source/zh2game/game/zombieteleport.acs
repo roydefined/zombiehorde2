@@ -6,18 +6,31 @@ strict namespace Game
 {
     internal void InitializeZombieTeleport()
     {
-        int initialZombieTeleportSpotTid = GetInitialZombieTeleportSpotTid();
+        bool lumpEnabledSet = ZH2Game::_gameContext.ZombieTeleportContext.LumpReadSetZombieTeleportingEnabledSet;
+        bool lumpEnabled = ZH2Game::_gameContext.ZombieTeleportContext.LumpReadSetZombieTeleportingEnabled;
 
-        // Set the default tid as the active teleport if we don't have something else set already (through lump reading for example).
-        if (initialZombieTeleportSpotTid != 0 && GetCurrentZombieTeleportSpotTid() == 0)
+        if (lumpEnabledSet)
+            SetZombieTeleportingEnabled(lumpEnabled);
+
+        // We already know the default spot.
+        // This is most often the case, but it is possible it is not yet known when `resetmap` is used.
+        if (GetInitialZombieTeleportSpotTid() != 0)
+            InitializeDefaultZombieTeleportSpots();
+
+        ZH2Game::_gameContext.ZombieTeleportContext.ZombieTeleportInitialized = true;
+    }
+
+    void InitializeDefaultZombieTeleportSpots()
+    {
+        int initialZombieTeleportSpotTid = GetInitialZombieTeleportSpotTid();
+        bool lumpEnabledSet = ZH2Game::_gameContext.ZombieTeleportContext.LumpReadSetZombieTeleportingEnabledSet;
+
+        // The lump may have set another tid.
+        if (GetCurrentZombieTeleportSpotTid() == 0)
             SetCurrentZombieTeleportSpotTid(initialZombieTeleportSpotTid);
 
-        // Do we need to enable zombie teleporting?
-        // Prioritize lump read data, otherwise enable if the current spot tid is the initial tid.
-        // Otherwise we either have no spots or we defined a custom tag that should not be enabled yet.
-        if (ZH2Game::_gameContext.ZombieTeleportContext.LumpReadSetZombieTeleportingEnabledSet)
-            SetZombieTeleportingEnabled(ZH2Game::_gameContext.ZombieTeleportContext.LumpReadSetZombieTeleportingEnabled);
-        else if (initialZombieTeleportSpotTid != 0 && GetCurrentZombieTeleportSpotTid() == initialZombieTeleportSpotTid)
+        // Enable unless the lump already decided, or another tid is used.
+        if (!lumpEnabledSet && GetCurrentZombieTeleportSpotTid() == initialZombieTeleportSpotTid)
             SetZombieTeleportingEnabled(true);
     }
 
@@ -56,11 +69,19 @@ strict namespace Game
         if (tid == 0)
         {
             // Determine a tid for the default spots.
-            if (GetInitialZombieTeleportSpotTid() == 0)
+            bool isFirstDefaultSpot = GetInitialZombieTeleportSpotTid() == 0;
+            if (isFirstDefaultSpot)
                 SetInitialZombieTeleportSpotTid(UniqueTID());
 
             tid = GetInitialZombieTeleportSpotTid();
             Thing_ChangeTID(0, tid);
+
+            // This spot was added AFTER the initialization already ran.
+            // The spot must be initialized in that case.
+            // This never really occurs, unless `resetmap` was used.
+            bool zombieTeleportInitialized = ZH2Game::_gameContext.ZombieTeleportContext.ZombieTeleportInitialized;
+            if (isFirstDefaultSpot && zombieTeleportInitialized)
+                InitializeDefaultZombieTeleportSpots();
         }
 
         // Validate the spot is not already defined, which is possible when we have multiple possible spots to teleport to under the tid.

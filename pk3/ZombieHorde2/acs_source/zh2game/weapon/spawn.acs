@@ -59,9 +59,12 @@ strict namespace Weapon
         return -1;
     }
 
-    // Replaces every tracked fake weapon spawn spot with the actual spawn actor to give at that position.
-    internal void ReplaceFakeWeaponSpawnSpots()
+    // Replaces newly tracked fake weapon spawn spots when they become available.
+    internal void FakeWeaponSpawnSpotsTicServer()
     {
+        if (ZH2Game::_gameContext.FakeWeaponSpawnContext.SpotCount == 0)
+            return;
+
         for (int i = 0; i < ZH2Game::_gameContext.FakeWeaponSpawnContext.SpotCount; ++i)
         {
             int tid = ZH2Game::_gameContext.FakeWeaponSpawnContext.Spots[i].Tid;
@@ -87,6 +90,15 @@ strict namespace Weapon
             // Spawn()'s angle argument is a byte angle (0-255), not degrees.
             int angle = int((GetActorAngle(tid) * 256.0) / 360.0);
 
+            fixed velX = GetActorVelX(tid);
+            fixed velY = GetActorVelY(tid);
+            fixed velZ = GetActorVelZ(tid);
+
+            fixed alpha = GetActorProperty(tid, APROP_Alpha);
+            int renderStyle = GetActorProperty(tid, APROP_RenderStyle);
+            int stencilColor = GetActorProperty(tid, APROP_StencilColor);
+            fixed gravity = GetActorProperty(tid, APROP_Gravity);
+
             // Get the fake spawn's data to transfer onto the new weapon.
             SetActorState(tid, WEAPON_SKINTRANSFER_STATE);
             int spotSpecial = GetUserVariable(tid, WEAPON_SKINTRANSFER_SPECIAL_VAR);
@@ -107,6 +119,18 @@ strict namespace Weapon
                 continue;
             }
 
+            if (velX != 0.0 || velY != 0.0 || velZ != 0.0)
+                SetActorVelocity(tid, velX, velY, velZ, false, false);
+
+            if (alpha != 1.0)
+                SetActorProperty(tid, APROP_Alpha, alpha);
+            if (renderStyle != STYLE_Normal)
+                SetActorProperty(tid, APROP_RenderStyle, renderStyle);
+            if (stencilColor != 0)
+                SetActorProperty(tid, APROP_StencilColor, stencilColor);
+            if (gravity != 1.0)
+                SetActorProperty(tid, APROP_Gravity, gravity);
+
             // Assign the data to the new weapon.
             if (spotSpecial != 0)
                 SetThingSpecial(tid, spotSpecial, arg0, arg1, arg2, arg3, arg4);
@@ -116,6 +140,9 @@ strict namespace Weapon
             if (mapTid != 0)
                 Thing_ChangeTID(tid, mapTid);
         }
+        
+        Logger::LogInformation(LOGSOURCE, "Processed \cd" + str(ZH2Game::_gameContext.FakeWeaponSpawnContext.SpotCount) + "\cj fake weapon spawn spot(s).");
+        ZH2Game::_gameContext.FakeWeaponSpawnContext.SpotCount = 0;
     }
 
     // Determines the class to spawn in place of a tracked fake weapon spawn spot.
