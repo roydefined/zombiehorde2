@@ -59,9 +59,12 @@ strict namespace Weapon
         return -1;
     }
 
-    // Replaces every tracked fake weapon spawn spot with the actual spawn actor to give at that position.
-    internal void ReplaceFakeWeaponSpawnSpots()
+    // Replaces newly tracked fake weapon spawn spots when they become available.
+    internal void FakeWeaponSpawnSpotsTicServer()
     {
+        if (ZH2Game::_gameContext.FakeWeaponSpawnContext.SpotCount == 0)
+            return;
+
         for (int i = 0; i < ZH2Game::_gameContext.FakeWeaponSpawnContext.SpotCount; ++i)
         {
             int tid = ZH2Game::_gameContext.FakeWeaponSpawnContext.Spots[i].Tid;
@@ -116,6 +119,9 @@ strict namespace Weapon
             if (mapTid != 0)
                 Thing_ChangeTID(tid, mapTid);
         }
+        
+        Logger::LogInformation(LOGSOURCE, "Processed \cd" + str(ZH2Game::_gameContext.FakeWeaponSpawnContext.SpotCount) + "\cj fake weapon spawn spot(s).");
+        ZH2Game::_gameContext.FakeWeaponSpawnContext.SpotCount = 0;
     }
 
     // Determines the class to spawn in place of a tracked fake weapon spawn spot.
