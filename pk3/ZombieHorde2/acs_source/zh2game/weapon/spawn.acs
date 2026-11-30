@@ -90,6 +90,15 @@ strict namespace Weapon
             // Spawn()'s angle argument is a byte angle (0-255), not degrees.
             int angle = int((GetActorAngle(tid) * 256.0) / 360.0);
 
+            fixed velX = GetActorVelX(tid);
+            fixed velY = GetActorVelY(tid);
+            fixed velZ = GetActorVelZ(tid);
+
+            fixed alpha = GetActorProperty(tid, APROP_Alpha);
+            int renderStyle = GetActorProperty(tid, APROP_RenderStyle);
+            int stencilColor = GetActorProperty(tid, APROP_StencilColor);
+            fixed gravity = GetActorProperty(tid, APROP_Gravity);
+
             // Get the fake spawn's data to transfer onto the new weapon.
             SetActorState(tid, WEAPON_SKINTRANSFER_STATE);
             int spotSpecial = GetUserVariable(tid, WEAPON_SKINTRANSFER_SPECIAL_VAR);
@@ -109,6 +118,18 @@ strict namespace Weapon
                 Logger::LogWarning(LOGSOURCE, "Failed to spawn weapon '" + className + "' at fake weapon spawn spot \cd" + str(tid) + "\cj.");
                 continue;
             }
+
+            if (velX != 0.0 || velY != 0.0 || velZ != 0.0)
+                SetActorVelocity(tid, velX, velY, velZ, false, false);
+
+            if (alpha != 1.0)
+                SetActorProperty(tid, APROP_Alpha, alpha);
+            if (renderStyle != STYLE_Normal)
+                SetActorProperty(tid, APROP_RenderStyle, renderStyle);
+            if (stencilColor != 0)
+                SetActorProperty(tid, APROP_StencilColor, stencilColor);
+            if (gravity != 1.0)
+                SetActorProperty(tid, APROP_Gravity, gravity);
 
             // Assign the data to the new weapon.
             if (spotSpecial != 0)
