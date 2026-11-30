@@ -14,6 +14,7 @@ strict namespace Knockback
 
         bool knockbackEnabled = CVar::GetSvUseCustomKnockbackFeature();
         bool slowdownEnabled = CVar::GetSvUseSlowdownFeature();
+
         if (!knockbackEnabled && !slowdownEnabled)
             return;
 
@@ -50,6 +51,10 @@ strict namespace Knockback
             return;
         }
 
+        int slowedTics = Item::GetItemSlowedTics(index);
+        if (slowedTics > 0)
+            ApplySlowed(targetId, slowedTics);
+
         fixed dirX = GetActorX(targetTid) - GetActorX(sourceTid);
         fixed dirY = GetActorY(targetTid) - GetActorY(sourceTid);
 
@@ -68,6 +73,17 @@ strict namespace Knockback
             ApplySlowdown(sourceId, targetTid, damage, slowdown, angle, engineThrust);
         else if (knockbackEnabled && kickback > 0)
             ApplyKnockback(sourceId, sourceTid, targetTid, angle, engineThrust);
+    }
+
+    // Slows the target.
+    internal void ApplySlowed(int targetId, int slowedTics)
+    {
+        // Only refresh when this hit lasts longer than what's left.
+        int ticsLeft = Power::GetPlayerPowerTicsLeft(targetId, Power::POWERSLOWED);
+        if (slowedTics <= ticsLeft)
+            return;
+
+        Power::SetPlayerPowerTics(targetId, Power::POWERSLOWED, slowedTics);
     }
 
     // Replaces the engine's knockback with our own, scaled by the shooter's knockback factor.
