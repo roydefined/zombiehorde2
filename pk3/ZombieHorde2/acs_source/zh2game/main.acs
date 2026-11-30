@@ -112,8 +112,6 @@ strict namespace ZH2Game
 
         Game::InitializeZombieTeleport();
 
-        ACS_NamedExecuteWithResult("zh2_internal_initialize_map_actors", 0);
-
         // Now the loop starts because we have loaded everything.
         GameLoop::StartServerLoop();
 
@@ -179,18 +177,6 @@ strict namespace ZH2Game
 
         Sync::SyncAll();
         Sync::LibSyncAll();
-
-        // After a while ensure the boolean is true so the script isn't hanging onto waiting for nothing.
-        Delay(const: 35);
-        _gameContext.InitialMapActorsSpawned = true;
-    }
-
-    // Waits for actors spawned on the map that trigger `GAMEEVENT_ACTOR_SPAWNED`.
-    // As it is not guaranteed they spawn before the OPEN script this ensures it has done so.
-    script "zh2_internal_initialize_map_actors"
-    {
-        while (!_gameContext.InitialMapActorsSpawned)
-            Delay(const: 1);
     }
 
     script "zh2_internal_open_client" open clientside
