@@ -14,7 +14,9 @@ strict namespace Knockback
 
         bool knockbackEnabled = CVar::GetSvUseCustomKnockbackFeature();
         bool slowdownEnabled = CVar::GetSvUseSlowdownFeature();
-        if (!knockbackEnabled && !slowdownEnabled)
+        bool slowedEnabled = CVar::GetSvUseSlowedFeature();
+
+        if (!knockbackEnabled && !slowdownEnabled && !slowedEnabled)
             return;
 
         // Only handle weapon hits from a human.
@@ -50,6 +52,10 @@ strict namespace Knockback
             return;
         }
 
+        int slowedTics = Item::GetItemSlowedTics(index);
+        if (slowedEnabled && slowedTics > 0)
+            ApplySlowed(sourceId, targetId, slowedTics);
+
         fixed dirX = GetActorX(targetTid) - GetActorX(sourceTid);
         fixed dirY = GetActorY(targetTid) - GetActorY(sourceTid);
 
@@ -68,6 +74,23 @@ strict namespace Knockback
             ApplySlowdown(sourceId, targetTid, damage, slowdown, angle, engineThrust);
         else if (knockbackEnabled && kickback > 0)
             ApplyKnockback(sourceId, sourceTid, targetTid, angle, engineThrust);
+    }
+
+    // Slows the target.
+    internal void ApplySlowed(int sourceId, int targetId, int slowedTics)
+    {
+        // Include calculated slowed factor on the shooter.
+        fixed factor = Power::GetPlayerCalculatedPowerFactor(sourceId, Power::POWERTYPE_SLOWED);
+        slowedTics = int(fixed(slowedTics) * factor);
+
+        Logger::LogDebug(LOGSOURCE, "Slowed factor: \cd" + str(factor) + "\cj. Slowed tics: \cd" + str(slowedTics) + "\cj.");
+
+        // Only refresh when this hit lasts longer than what's left.
+        int ticsLeft = Power::GetPlayerPowerTicsLeft(targetId, Power::POWERSLOWED);
+        if (slowedTics <= ticsLeft)
+            return;
+
+        Power::SetPlayerPowerTics(targetId, Power::POWERSLOWED, slowedTics);
     }
 
     // Replaces the engine's knockback with our own, scaled by the shooter's knockback factor.

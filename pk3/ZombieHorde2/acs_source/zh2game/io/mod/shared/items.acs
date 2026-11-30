@@ -85,6 +85,7 @@ strict namespace IO
                 || ParseItemBloodTics(handle, symbol)
                 || ParseItemKickback(handle, symbol)
                 || ParseItemSlowdown(handle, symbol)
+                || ParseItemSlowedTics(handle, symbol)
                 || ParseItemHudShakeIntensity(handle, symbol)
                 || ParseItemHudShakeFrequency(handle, symbol)
                 || ParseItemHudShakeDuration(handle, symbol)
@@ -320,6 +321,25 @@ strict namespace IO
         context.Slowdown = parsedValue;
 
         Logger::LogDebug(LOGSOURCE, "Parsed slowdown: \cd" + str(context.Slowdown) + "\cj.");
+        return true;
+    }
+
+    internal bool ParseItemSlowedTics(int handle, str identifyingSymbol)
+    {
+        if (!BCSUTILS::StrIEquals(identifyingSymbol, "slowedtics")) return false;
+        Tokenizer::Next(handle);
+
+        if (!Tokenizer::TryParseIntValue(handle))
+        {
+            Tokenizer::SetErrored(handle, "The given value for slowed tics is not a correct value. Expected a valid numeric value within bounds.");
+            return false;
+        }
+
+        int parsedValue = (int)Tokenizer::GetParsedValue();
+        Item::ItemContextT global:PERSISTING_GAME_CONTEXT_INDEX& context = ZH2Game::PersistingGameContext.ItemCollection.Collection[ZH2Game::PersistingGameContext.ItemCollection.Size];
+        context.SlowedTics = parsedValue;
+
+        Logger::LogDebug(LOGSOURCE, "Parsed slowed tics: \cd" + str(context.SlowedTics) + "\cj.");
         return true;
     }
 
