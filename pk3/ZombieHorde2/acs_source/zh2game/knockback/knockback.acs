@@ -54,7 +54,7 @@ strict namespace Knockback
 
         int slowedTics = Item::GetItemSlowedTics(index);
         if (slowedEnabled && slowedTics > 0)
-            ApplySlowed(targetId, slowedTics);
+            ApplySlowed(sourceId, targetId, slowedTics);
 
         fixed dirX = GetActorX(targetTid) - GetActorX(sourceTid);
         fixed dirY = GetActorY(targetTid) - GetActorY(sourceTid);
@@ -77,8 +77,14 @@ strict namespace Knockback
     }
 
     // Slows the target.
-    internal void ApplySlowed(int targetId, int slowedTics)
+    internal void ApplySlowed(int sourceId, int targetId, int slowedTics)
     {
+        // Include calculated slowed factor on the shooter.
+        fixed factor = Power::GetPlayerCalculatedPowerFactor(sourceId, Power::POWERTYPE_SLOWED);
+        slowedTics = int(fixed(slowedTics) * factor);
+
+        Logger::LogDebug(LOGSOURCE, "Slowed factor: \cd" + str(factor) + "\cj. Slowed tics: \cd" + str(slowedTics) + "\cj.");
+
         // Only refresh when this hit lasts longer than what's left.
         int ticsLeft = Power::GetPlayerPowerTicsLeft(targetId, Power::POWERSLOWED);
         if (slowedTics <= ticsLeft)
