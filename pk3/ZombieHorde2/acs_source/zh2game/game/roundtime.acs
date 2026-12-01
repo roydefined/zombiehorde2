@@ -23,6 +23,14 @@ strict namespace Game
         int count = Game::ZombieCount(true) - Player::InitialZombieCount(true);
         int tics = BCSUtils::Max(0, 90 - 15 * count) + 10 * BCSUtils::Clamp(count / 6, 0, 1);
 
+        // Increase the timer based on a configured factor.
+        fixed factor = CVar::GetSvInfectTimerFactor();
+
+        if (factor != 1.0)
+        {
+            tics = int(fixed(tics) * factor);
+        }
+
         int timerIndex = RoundTimer::GetActiveTimerIndex();
         int ticDiff = RoundTimer::IncrementTimer(timerIndex, tics * 35);
 
