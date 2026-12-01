@@ -126,6 +126,23 @@ strict namespace RoundTimer
         return IncrementTimer(index, -tics);
     }
 
+    // Scales the given timer using the given factor.
+    // Also ensures the timer's maximum value is adjusted to support it.
+    internal void ScaleTimer(int index, fixed factor)
+    {
+        RoundTimerContextT module& timerContext = GetTimerRefByindex(index);
+
+        int previousTicsLeft = GetTimerTicsLeft(index);
+        int previousMaximum = timerContext.InitialState.MaximumTime;
+        int length = int(fixed(timerContext.InitialState.Length) * factor);
+        timerContext.InitialState.MaximumTime = BCSUtils::Max(previousMaximum, int(fixed(previousMaximum) * factor));
+        SetTimerTicsLeft(index, length * 35);
+
+        int ticsLeft = GetTimerTicsLeft(index);
+        int maximum = timerContext.InitialState.MaximumTime;
+        Logger::LogInformation(LOGSOURCE, "Scaled \cd" + GetTimerIndexAsString(index) + "\cj. Time " + str((ticsLeft - previousTicsLeft) / 35) + "s, total " + str(ticsLeft / 35) + "s. Maximum " + str(maximum - previousMaximum) + "s, total " + str(maximum) + "s.");
+    }
+
     internal bool GetTimerDefined(int index) { return GetTimerRefByindex(index).Defined; }
     internal bool GetTimerPaused(int index) { return GetTimerRefByindex(index).PauseTic != -1; }
 
