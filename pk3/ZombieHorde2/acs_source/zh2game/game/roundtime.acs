@@ -4,6 +4,23 @@
 
 strict namespace Game
 {
+    // Returns a factor based on the number of playing players, which decreases the more players play.
+    // It is `maxFactor` at `minimumPlayers` or less, and 1.0 at `maximumPlayers` or more.
+    internal fixed GetPlayerCountFactor(int players, int minimumPlayers, int maximumPlayers, fixed maxFactor)
+    {
+        if (maximumPlayers <= minimumPlayers || players >= maximumPlayers)
+            return 1.0;
+
+        players = BCSUtils::Max(players, minimumPlayers);
+
+        // Progress from the min to max player count (0.0 -> 1.0)
+        fixed progress = fixed(players - minimumPlayers) / fixed(maximumPlayers - minimumPlayers);
+
+        // Square root for a faster drop at the lowest counts and slower toward the maximum.
+        progress = FixedSqrt(progress);
+        return BCSUtils::lerp(maxFactor, 1.0, progress);
+    }
+
     // This method handles increasing the play timer when an infection occurs.
     // Added time starts at 90, and with each subsequent infect is 15 seconds less.
     // When 10 or below, it will remain at 10 for the remaining subsequent infects.

@@ -134,9 +134,12 @@ strict namespace RoundTimer
 
         int previousTicsLeft = GetTimerTicsLeft(index);
         int previousMaximum = timerContext.InitialState.MaximumTime;
-        int length = int(fixed(timerContext.InitialState.Length) * factor);
         timerContext.InitialState.MaximumTime = BCSUtils::Max(previousMaximum, int(fixed(previousMaximum) * factor));
-        SetTimerTicsLeft(index, length * 35);
+
+        // Scale to tenths of a second to avoid having trailing seconds.
+        int length = int(fixed(timerContext.InitialState.Length * 10) * factor);
+        length = length * 35 / 10;
+        SetTimerTicsLeft(index, length);
 
         int ticsLeft = GetTimerTicsLeft(index);
         int maximum = timerContext.InitialState.MaximumTime;
