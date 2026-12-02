@@ -84,6 +84,25 @@ strict namespace Event
                     RoundTimer::HideTimer(index);
                 }
 
+                // Increase the timer based on a configured factor and the player count.
+                if (defined)
+                {
+                    int playerCount = Game::HumanCount() + Game::ZombieCount();
+                    fixed playerCountFactor = Game::GetPlayerCountFactor(
+                        playerCount,
+                        CVar::GetSvMinimumClientCount(),
+                        CVar::GetSvPlayerCountTimerPlayers(),
+                        CVar::GetSvPlayerCountTimerMaxFactor());
+
+                    fixed initialFactor = CVar::GetSvInitialRoundTimerFactor();
+                    fixed factor = initialFactor * playerCountFactor;
+
+                    Logger::LogDebug(LOGSOURCE, "Initial factor: \cd" + str(initialFactor) + "\cj, player count factor: \cd" + str(playerCountFactor) + "\cj (\cd" + str(playerCount) + "\cj players), total factor: \cd" + str(factor) + "\cj.");
+
+                    if (factor != 1.0)
+                        RoundTimer::ScaleTimer(index, factor);
+                }
+
                 Sync::SyncTimers();
 
                 Delay(const: 35);
