@@ -40,8 +40,18 @@ strict namespace Game
         int count = Game::ZombieCount(true) - Player::InitialZombieCount(true);
         int tics = BCSUtils::Max(0, 90 - 15 * count) + 10 * BCSUtils::Clamp(count / 6, 0, 1);
 
-        // Increase the timer based on a configured factor.
-        fixed factor = CVar::GetSvInfectTimerFactor();
+        // Increase the timer based on a configured factor and the player count.
+        int playerCount = Game::HumanCount() + Game::ZombieCount();
+        fixed playerCountFactor = Game::GetPlayerCountFactor(
+            playerCount,
+            CVar::GetSvMinimumClientCount(),
+            CVar::GetSvPlayerCountInfectTimerPlayers(),
+            CVar::GetSvPlayerCountInfectTimerMaxFactor());
+
+        fixed infectFactor = CVar::GetSvInfectTimerFactor();
+        fixed factor = infectFactor * playerCountFactor;
+
+        Logger::LogDebug(LOGSOURCE, "Infect factor: \cd" + str(infectFactor) + "\cj, player count factor: \cd" + str(playerCountFactor) + "\cj (\cd" + str(playerCount) + "\cj players), total factor: \cd" + str(factor) + "\cj.");
 
         if (factor != 1.0)
         {
