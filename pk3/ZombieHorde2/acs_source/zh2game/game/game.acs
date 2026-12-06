@@ -58,6 +58,18 @@ strict namespace Game
 
         Game::SetDefaultZombieAbilityFlags(ABILITY_PUSH);
     }
+
+    internal int GetMinimumClientCount()
+    {
+        int count = ZH2Game::_gameContext.LockedMinimumClientCount;
+        return count != 0 ? count : CVar::GetSvMinimumClientCount();
+    }
+
+    internal void LockMinimumClientCount()
+    {
+        ZH2Game::_gameContext.LockedMinimumClientCount = CVar::GetSvMinimumClientCount();
+        Logger::LogInformation(LOGSOURCE, "Locked the minimum client count at \cd" + str(ZH2Game::_gameContext.LockedMinimumClientCount) + "\cj.");
+    }
 }
 
 #undef LOGSOURCE
